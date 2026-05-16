@@ -1,20 +1,36 @@
 import { useState } from 'react'
-import { MapPin, Phone, Mail, Clock, Send } from 'lucide-react'
+import { MapPin, Phone, Mail, Clock, Send, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react'
 import PageHero from '../components/ui/PageHero'
 import SectionHeading from '../components/ui/SectionHeading'
 import ScrollReveal from '../components/ui/ScrollReveal'
 import FAQAccordion from '../components/ui/FAQAccordion'
 import CTABanner from '../components/ui/CTABanner'
 import { faqItems } from '../data/faq'
+import { submitBookingForm, isContactFormConfigured } from '../services/contactForm'
+
+const emptyForm = { name: '', phone: '', email: '', message: '' }
 
 export default function Contacts() {
-  const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' })
-  const [sent, setSent] = useState(false)
+  const [form, setForm] = useState(emptyForm)
+  const [status, setStatus] = useState('idle') // idle | loading | success | error
+  const [errorMessage, setErrorMessage] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setSent(true)
+    setStatus('loading')
+    setErrorMessage('')
+
+    try {
+      await submitBookingForm(form)
+      setStatus('success')
+      setForm(emptyForm)
+    } catch (err) {
+      setStatus('error')
+      setErrorMessage(err.message || 'Ошибка отправки')
+    }
   }
+
+  const configured = isContactFormConfigured()
 
   return (
     <>
@@ -61,13 +77,31 @@ export default function Contacts() {
             </ScrollReveal>
 
             <ScrollReveal delay={100}>
-              <form
-                id="form"
-                onSubmit={handleSubmit}
-                className="glass-card rounded-2xl p-6 md:p-8"
-              >
+              <form id="form" onSubmit={handleSubmit} className="glass-card rounded-2xl p-6 md:p-8">
                 <h3 className="text-xl font-bold text-white">Форма записи</h3>
                 <p className="mt-1 text-sm text-white/50">Перезвоним в течение рабочего дня</p>
+
+                {!configured && (
+                  <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+                    Администратору: укажите ключ Web3Forms в{' '}
+                    <code className="text-orange-300">src/config/contact.js</code>
+                  </p>
+                )}
+
+                {status === 'success' && (
+                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-200">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+                    <span>Заявка отправлена! Мы свяжемся с вами в ближайшее время.</span>
+                  </div>
+                )}
+
+                {status === 'error' && (
+                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
                 <div className="mt-6 space-y-4">
                   {[
                     { key: 'name', label: 'Имя', type: 'text', placeholder: 'Иван Иванов' },
@@ -81,8 +115,9 @@ export default function Contacts() {
                         type={field.type}
                         placeholder={field.placeholder}
                         value={form[field.key]}
+                        disabled={status === 'loading'}
                         onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
-                        className="min-h-11 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder:text-white/30 focus:border-orange-500/50 focus:outline-none"
+                        className="min-h-11 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder:text-white/30 focus:border-orange-500/50 focus:outline-none disabled:opacity-50"
                       />
                     </div>
                   ))}
@@ -92,16 +127,32 @@ export default function Contacts() {
                       rows={4}
                       placeholder="Хочу записать ребёнка 8 лет на кикбоксинг..."
                       value={form.message}
+                      disabled={status === 'loading'}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder:text-white/30 focus:border-orange-500/50 focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder:text-white/30 focus:border-orange-500/50 focus:outline-none disabled:opacity-50"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff3b30] to-[#ff9500] px-6 py-3 font-semibold text-white btn-hover glow-accent"
+                    disabled={status === 'loading' || !configured}
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff3b30] to-[#ff9500] px-6 py-3 font-semibold text-white btn-hover glow-accent disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {sent ? 'Заявка отправлена!' : 'Отправить заявку'}
-                    <Send className="h-4 w-4" />
+                    {status === 'loading' ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Отправка…
+                      </>
+                    ) : status === 'success' ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4" />
+                        Отправлено
+                      </>
+                    ) : (
+                      <>
+                        Отправить заявку
+                        <Send className="h-4 w-4" />
+                      </>
+                    )}
                   </button>
                 </div>
               </form>
