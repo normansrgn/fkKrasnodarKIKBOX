@@ -164,7 +164,7 @@ export default function Contacts() {
       <section id="map" className="py-16 md:py-24 bg-[#101018]/50">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <div className="relative aspect-[21/9] min-h-[240px] overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-red-900/20 to-orange-900/10">
+            <div className="relative aspect-[21/9] min-h-[240px] max-w-[100%] overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-red-900/20 to-orange-900/10">
               <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
                 <MapPin className="h-12 w-12 text-orange-400" />
                 <p className="mt-4 text-xl font-bold text-white">г. Краснодар, ул. Красная, 120</p>

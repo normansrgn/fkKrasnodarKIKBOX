@@ -17,7 +17,7 @@ function Icon({ name, className }) {
 export default function Home() {
   return (
     <>
-      {/* Hero */}
+
       <section className="relative min-h-screen overflow-hidden pt-32 pb-20 md:pt-40">
         <BlobBackground />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -40,7 +40,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features */}
+
       <section className="py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
@@ -65,7 +65,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stats */}
+
       <section className="relative py-20 md:py-28">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/40 to-transparent" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -107,7 +107,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials */}
       <section className="py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading badge="Отзывы" title="Голоса" highlight="нашей команды" />
